@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "docker",
+            "args": [
+                "exec",
+                "-i",
+                "resume-app",
+                "php",
+                "artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
