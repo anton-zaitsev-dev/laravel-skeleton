@@ -15,7 +15,7 @@ restart:
 ps:
 	$(DOCKER_COMPOSE) ps
 
-shell:
+bash:
 	$(DOCKER_COMPOSE) exec app bash
 
 migrate:
