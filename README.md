@@ -1,64 +1,85 @@
-# Инструкция по инициализации Laravel проекта с Docker
+# Laravel Skeleton (Docker)
 
-Данная инструкция описывает структуру и процесс инициализации окружения для Laravel проекта.
+A skeleton for quickly starting Laravel projects with a ready-made Docker setup. Use this repository as a base for new applications.
 
-## Структура проекта
-- `docker/` — содержит все конфигурационные файлы Docker.
-  - `php/Dockerfile` — образ PHP 8.4 с необходимыми расширениями.
-  - `nginx/default.conf` — конфигурация Nginx для домена `resume-refactor.local`.
-  - `docker-compose.yml` — описание всех сервисов.
-- `application/` — исходный код Laravel приложения.
-  - `Makefile` — команды для удобного управления проектом.
+## Project structure
 
-## Используемые технологии
-- **PHP 8.4 FPM** (с расширениями pdo_pgsql, redis, zip, gd и др.)
+- **`docker/`** — Docker configuration:
+  - `php/Dockerfile` — PHP 8.4 image with required extensions.
+  - `nginx/default.conf` — Nginx config (set your own `server_name` when cloning).
+- **`docker-compose.yml`** (in project root) — service definitions.
+- **`application/`** — Laravel application code:
+  - `Makefile` — commands for managing containers and the application.
+
+## Stack
+
+- **PHP 8.4 FPM** (pdo_pgsql, redis, zip, gd, etc.)
 - **Nginx** (alpine)
 - **PostgreSQL 15**
-- **Valkey** (современная альтернатива Redis)
+- **Valkey** (Redis-compatible)
 - **Composer & Node.js 22**
 - **Laravel 12**
-- **Cron** (отдельный контейнер для планировщика задач)
-- **Worker** (отдельный контейнер для обработки очередей)
+- **Cron** — dedicated container for the scheduler.
+- **Worker** — dedicated container for queues.
 
-## Как развернуть подобный проект
+## Setup
 
-1. **Создание структуры:**
+1. **Clone the repository** into your project directory.
+
+2. **Docker environment variables**  
+   In the project root, create a `.env` file (e.g. from `.env.example`) and set:
+   - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
+   - optionally `DB_FORWARD_PORT` (default: 54320)
+
+3. **Start containers** (from the `application/` directory):
    ```bash
-   mkdir -p docker/php docker/nginx application
+   cd application && make up
    ```
 
-2. **Настройка Docker:**
-   Создайте `Dockerfile` в `docker/php/` и `default.conf` в `docker/nginx/`. Оформите `docker-compose.yml` в папке `docker/`.
-
-3. **Запуск контейнеров:**
+4. **Install Laravel dependencies** (if the app is not yet installed):
    ```bash
-   cd docker && docker compose up -d --build
+   make install
+   ```
+   Or manually:
+   ```bash
+   make bash
+   # inside the container:
+   composer install && npm install && npm run build
    ```
 
-4. **Установка Laravel:**
-   ```bash
-   docker exec resume-app composer create-project laravel/laravel .
-   ```
-
-5. **Конфигурация .env:**
-   В папке `application/.env` укажите параметры подключения:
-   - `DB_HOST=db`, `DB_CONNECTION=pgsql`, `DB_DATABASE=resume_db`, `DB_USERNAME=resume_db`, `DB_PASSWORD=password`
+5. **Configure `application/.env`** for Docker:
+   - `DB_HOST=db`, `DB_CONNECTION=pgsql`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — match your root `.env`
    - `REDIS_HOST=valkey`
-   - `APP_URL=http://resume-refactor.local`
+   - `APP_URL` — your local URL (e.g. `http://myapp.local`)
+   - Optionally: `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `SESSION_DRIVER=redis`
 
-6. **Настройка локального домена:**
-   Добавьте в `/etc/hosts` (на хостовой машине):
+6. **Local domain**  
+   Set the desired `server_name` in `docker/nginx/default.conf`.  
+   On the host, add to `/etc/hosts`:
    ```text
-   127.0.0.1 resume-refactor.local
+   127.0.0.1 myapp.local
+   ```
+   (replace `myapp.local` with your chosen domain.)
+
+7. **Run migrations:**
+   ```bash
+   cd application && make migrate
    ```
 
-7. **Использование Makefile:**
-   Для удобства используйте `make` команды из папки `application`.
+## Makefile commands
 
-## Основные команды (Makefile)
-- `make up` — запуск всех контейнеров.
-- `make down` — остановка и удаление контейнеров.
-- `make shell` — доступ к терминалу контейнера `app`.
-- `make migrate` — запуск миграций.
-- `make install` — полная установка зависимостей (composer, npm).
-- `make build` — пересборка контейнеров.
+Run from the `application/` directory:
+
+| Command | Description |
+|--------|-------------|
+| `make up` | Start all containers |
+| `make down` | Stop and remove containers |
+| `make build` | Rebuild images |
+| `make restart` | Restart containers |
+| `make ps` | List containers |
+| `make bash` | Shell into the `app` container |
+| `make migrate` | Run migrations |
+| `make install` | Install dependencies (Composer + npm + build) |
+| `make test` | Run tests |
+| `make tinker` | Laravel Tinker |
+| `make permissions` | Fix permissions on `storage` and `bootstrap/cache` |

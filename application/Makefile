@@ -1,4 +1,4 @@
-DOCKER_COMPOSE = docker compose -f ../docker/docker-compose.yml
+DOCKER_COMPOSE = docker compose --project-directory .. -f ../docker-compose.yml
 
 up:
 	$(DOCKER_COMPOSE) down && $(DOCKER_COMPOSE) up -d

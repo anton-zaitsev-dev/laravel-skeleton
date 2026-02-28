@@ -5,7 +5,7 @@
             "args": [
                 "exec",
                 "-i",
-                "resume-app",
+                "laravel_skeleton",
                 "php",
                 "artisan",
                 "boost:mcp"
